@@ -34,11 +34,71 @@
             image-rendering: pixelated;
         }
 
+
+        /* Gaya QR Code Validasi Elektronik (TTE Kepala Sekolah - Model Surat Tugas) */
+        .ttd-qr-wrap {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 2px 4px;
+            text-align: left;
+        }
+        .ttd-qr-box {
+            width: 68px;
+            height: 68px;
+            flex: 0 0 68px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 3px;
+            padding: 2.5px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ttd-qr-box img.qr-img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            image-rendering: pixelated;
+        }
+        .ttd-qr-box img.qr-center-logo {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #ffffff;
+            border-radius: 2px;
+            padding: 1.5px;
+            object-fit: contain;
+            box-shadow: 0 0 1px rgba(0,0,0,0.15);
+        }
+        .ttd-qr-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            line-height: 1.15;
+            color: #1e293b;
+        }
+        .ttd-qr-title {
+            font-size: 7.5px;
+            font-weight: 800;
+            color: #1e3a8a;
+            letter-spacing: 0.2px;
+            text-transform: uppercase;
+        }
+        .ttd-qr-sub {
+            font-size: 7px;
+            color: #334155;
+            font-weight: 600;
+        }
+
         /* Gaya khusus saat dicetak (Print / Export PDF) */
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 8mm;
+                margin: 8mm 6mm;
             }
             body {
                 background-color: white !important;
@@ -70,7 +130,7 @@
                 -moz-transform-origin: top left;
             }
 
-            /* === MODE CETAK MASSAL (4 PASANG KARTU PER LEMBAR A4 PORTRAIT) === */
+            /* === MODE POTONG LEPAS: CETAK MASSAL (5 PASANG KARTU PER LEMBAR A4 PORTRAIT) === */
             body.print-batch #singleCardSection {
                 display: none !important;
             }
@@ -80,7 +140,7 @@
             .batch-sheet {
                 display: flex !important;
                 flex-direction: column !important;
-                gap: 4mm !important;
+                gap: 10mm !important;
                 page-break-after: always;
                 break-after: page;
             }
@@ -92,14 +152,25 @@
                 display: flex !important;
                 flex-direction: row !important;
                 flex-wrap: nowrap !important;
-                gap: 51mm !important;
+                /* Jarak antar-kartu direnggangkan agar aman dipotong pisau besar (guillotine) */
+                gap: 46mm !important;
                 align-items: flex-start !important;
-                justify-content: flex-start !important;
+                justify-content: center !important;
                 zoom: 0.445;
                 -moz-transform: scale(0.445);
-                -moz-transform-origin: top left;
+                -moz-transform-origin: top center;
                 page-break-inside: avoid;
                 break-inside: avoid;
+                position: relative;
+            }
+            /* Garis potong putus-putus tipis di tengah jarak antar-baris */
+            .batch-row:not(:last-child)::after {
+                content: '';
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: -5mm;
+                border-bottom: 1px dashed #94a3b8;
             }
 
             /* Ukuran masing-masing sisi tetap persis ± 8.5 cm x 6.8 cm */
@@ -200,6 +271,31 @@
                 background: #ffffff !important;
                 transform: scaleX(0.794) !important;
                 transform-origin: center center !important;
+            }
+
+            .ttd-qr-wrap {
+                gap: 5px !important;
+                padding: 0 !important;
+                width: 225px !important;
+            }
+            .ttd-qr-box {
+                width: 72px !important;
+                height: 72px !important;
+                flex: 0 0 72px !important;
+                padding: 2.5px !important;
+                border: 1px solid #1e3a8a !important;
+                background: #ffffff !important;
+                transform: scaleX(0.794) !important;
+                transform-origin: center center !important;
+            }
+            .ttd-qr-title {
+                font-size: 8px !important;
+                color: #1e3a8a !important;
+                font-weight: 800 !important;
+            }
+            .ttd-qr-sub {
+                font-size: 7.5px !important;
+                color: #1e293b !important;
             }
 
             /* Hilangkan kotak latar/bingkai logo saat cetak. */
@@ -341,7 +437,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-gray-200">
             <div>
                 <h2 class="text-base font-bold text-gray-800">Import / Export Excel & Cetak Massal (Kertas A4 Portrait)</h2>
-                <p class="text-gray-500 text-[11px]">Kelola data siswa secara massal via Excel, cocokkan pas foto, QR Code (NISN + Nama) otomatis terbentuk, lalu cetak 4 pasang kartu per lembar A4.</p>
+                <p class="text-gray-500 text-[11px]">Kelola data siswa secara massal via Excel, cocokkan pas foto, QR Code (NISN + Nama) otomatis terbentuk, lalu cetak massal Mode Potong Lepas Renggang (4 pasang kartu per lembar A4, aman untuk pisau potong besar).</p>
             </div>
             <span id="badgeJumlahSiswa" class="text-xs font-bold bg-blue-100 text-blue-800 px-3 py-1 rounded-full">0 Data Massal</span>
         </div>
@@ -405,6 +501,24 @@
                     <tbody id="batchTableBody" class="divide-y divide-gray-200"></tbody>
                 </table>
             </div>
+        </div>
+    </div>
+
+    <!-- PANEL OPSI TANDA TANGAN KEPALA SEKOLAH (Tidak ikut dicetak) -->
+    <div class="mb-4 w-full max-w-4xl no-print bg-white p-3.5 rounded-lg shadow border border-gray-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h3 class="text-sm font-bold text-gray-800">Mode Tanda Tangan Kepala Sekolah</h3>
+            <p class="text-[11px] text-gray-500">Pilih antara unggah gambar tanda tangan manual atau QR Code Validasi Elektronik (berisi data lokal: Sekolah, Nama &amp; NIP Kepsek, Tanggal, NISN, dan Nama Siswa).</p>
+        </div>
+        <div class="flex items-center gap-2 bg-gray-100 p-1 rounded-lg border border-gray-200">
+            <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer transition bg-white shadow-sm text-gray-800" id="lblModeManual">
+                <input type="radio" name="ttdMode" value="manual" checked onchange="ubahModeTtd('manual')" class="accent-blue-600">
+                Upload TTD Manual
+            </label>
+            <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer transition text-gray-600" id="lblModeQr">
+                <input type="radio" name="ttdMode" value="qr" onchange="ubahModeTtd('qr')" class="accent-blue-600">
+                QR Code Validasi (TTE)
+            </label>
         </div>
     </div>
 
@@ -574,22 +688,31 @@
 
                         <!-- Tanda Tangan Kepala Sekolah -->
                         <div class="text-center flex flex-col items-center">
-                            <p>Kampar, <input type="text" id="inputTanggalCetak" class="fillable w-32 px-1 text-center" value="24 November 2026"></p>
+                            <p>Kampar, <input type="text" id="inputTanggalCetak" oninput="updateSingleQrCode()" class="fillable w-32 px-1 text-center" value="24 November 2026"></p>
                             <p>Kepala Sekolah,</p>
                             
-                            <!-- Kotak Upload Tanda Tangan Besar -->
-                            <div class="ttd-box w-52 h-[66px] my-0.5 border border-dashed border-gray-400 rounded bg-white/50 relative flex items-center justify-center cursor-pointer overflow-visible group" onclick="document.getElementById('ttdInput').click()" title="Klik untuk mengunggah file Tanda Tangan Kepala Sekolah">
+                            <!-- Kotak Tanda Tangan (Manual / QR Code Validasi Elektronik) -->
+                            <div id="ttdManualBox" class="ttd-box w-52 h-[66px] my-0.5 border border-dashed border-gray-400 rounded bg-white/50 relative flex items-center justify-center cursor-pointer overflow-visible group" onclick="document.getElementById('ttdInput').click()" title="Klik untuk mengunggah file Tanda Tangan Kepala Sekolah">
                                 <input type="file" id="ttdInput" accept="image/*" class="hidden" onchange="previewTtd(event)">
                                 <span id="ttdPlaceholder" class="text-[10px] text-gray-500 no-print group-hover:text-blue-600 leading-tight">
                                     Klik Upload TTD<br>(Ukuran Besar)
                                 </span>
                                 <img id="ttdPreview" class="max-h-[84px] max-w-[220px] object-contain hidden mix-blend-multiply pointer-events-none z-10" alt="Tanda Tangan Kepala Sekolah">
                             </div>
+                            <div id="ttdQrBox" class="ttd-qr-wrap w-[228px] h-[66px] my-0.5 hidden">
+                                <div class="ttd-qr-box shadow-sm" id="singleTtdQrContainer"></div>
+                                <div class="ttd-qr-info">
+                                    <span class="ttd-qr-title">DOKUMEN SAH ELEKTRONIK</span>
+                                    <span class="ttd-qr-sub">Ditandatangani oleh:</span>
+                                    <span class="ttd-qr-sub font-bold">Kepala SMA Negeri 2 Kampar</span>
+                                    <span class="ttd-qr-sub" id="singleTtdQrNo">NPSN: 10400348</span>
+                                </div>
+                            </div>
 
-                            <input type="text" id="inputNamaKepsek" class="fillable font-bold underline px-1 text-center w-52 uppercase relative z-20" placeholder="Nama Kepala Sekolah">
+                            <input type="text" id="inputNamaKepsek" oninput="updateSingleQrCode()" class="fillable font-bold underline px-1 text-center w-64 uppercase relative z-20" placeholder="Nama Kepala Sekolah">
                             <div class="flex items-center justify-center mt-0.5 relative z-20">
                                 <span>NIP.</span>
-                                <input type="text" id="inputNipKepsek" class="fillable w-36 px-1 ml-1" placeholder="NIP Kepala Sekolah">
+                                <input type="text" id="inputNipKepsek" oninput="updateSingleQrCode()" class="fillable w-48 px-1 ml-1" placeholder="NIP Kepala Sekolah">
                             </div>
                         </div>
 
@@ -705,6 +828,59 @@
         let logoSekolahDataUrl = '';
         let ttdKepsekDataUrl = '';
         let currentPhotoDataUrl = '';
+        let ttdMode = 'manual'; // 'manual' atau 'qr'
+
+        function ubahModeTtd(mode) {
+            ttdMode = mode;
+            const manualBox = document.getElementById('ttdManualBox');
+            const qrBox = document.getElementById('ttdQrBox');
+            const lblManual = document.getElementById('lblModeManual');
+            const lblQr = document.getElementById('lblModeQr');
+
+            if (mode === 'qr') {
+                if (manualBox) manualBox.classList.add('hidden');
+                if (qrBox) qrBox.classList.remove('hidden');
+                if (lblQr) lblQr.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer transition bg-white shadow-sm text-blue-800';
+                if (lblManual) lblManual.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer transition text-gray-600';
+                updateSingleTtdQrCode();
+            } else {
+                if (manualBox) manualBox.classList.remove('hidden');
+                if (qrBox) qrBox.classList.add('hidden');
+                if (lblManual) lblManual.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer transition bg-white shadow-sm text-gray-800';
+                if (lblQr) lblQr.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer transition text-gray-600';
+            }
+        }
+
+        function buatPayloadTtdQr(nisRaw, namaSiswaRaw, tglCetak, namaKepsek, nipKepsek) {
+            const kepsek = String(namaKepsek || '').trim().toUpperCase() || 'KEPALA SEKOLAH';
+            const nip = String(nipKepsek || '').trim();
+            return nip ? `SAH|${kepsek}|${nip}` : `SAH|${kepsek}`;
+        }
+
+        function updateSingleTtdQrCode() {
+            const container = document.getElementById('singleTtdQrContainer');
+            if (!container) return;
+            const nisVal = document.getElementById('inputNis').value;
+            const namaVal = document.getElementById('inputNama').value;
+            const tglVal = document.getElementById('inputTanggalCetak').value;
+            const kepsekVal = document.getElementById('inputNamaKepsek').value;
+            const nipVal = document.getElementById('inputNipKepsek').value;
+
+            const payload = buatPayloadTtdQr(nisVal, namaVal, tglVal, kepsekVal, nipVal);
+            const dataUrl = generateQrDataUrl(payload, 'H');
+            if (dataUrl) {
+                const centerLogoHtml = logoSekolahDataUrl
+                    ? `<img src="${logoSekolahDataUrl}" class="qr-center-logo" alt="">`
+                    : '';
+                container.innerHTML = `<img src="${dataUrl}" class="qr-img" alt="QR Validasi">${centerLogoHtml}`;
+                container.title = payload;
+                const noEl = document.getElementById('singleTtdQrNo');
+                if (noEl) {
+                    const nipClean = String(nipVal || '').trim();
+                    noEl.textContent = nipClean ? ('NIP. ' + nipClean) : 'NPSN: 10400348';
+                }
+            }
+        }
 
         // ==========================================
         // GENERATOR QR CODE (NISN + NAMA)
@@ -729,10 +905,11 @@
             return 'SMAN 2 KAMPAR';
         }
 
-        function generateQrDataUrl(text) {
+        function generateQrDataUrl(text, errorLevel) {
             try {
                 if (typeof qrcode === 'undefined') return '';
-                const qr = qrcode(0, 'M');
+                const level = errorLevel || 'M';
+                const qr = qrcode(0, level);
                 qr.addData(text || 'SMAN 2 KAMPAR', 'Byte');
                 qr.make();
                 return qr.createDataURL(4, 1);
@@ -752,6 +929,7 @@
                 box.innerHTML = `<img src="${dataUrl}" alt="QR Code">`;
                 box.title = `Isi QR Code: ${payload}`;
             }
+            updateSingleTtdQrCode();
         }
 
         // Inisialisasi QR Code default saat halaman dimuat
@@ -931,6 +1109,7 @@
                             wmImg.src = dataUrl;
                             wmImg.classList.remove('hidden');
                         }
+                        updateSingleTtdQrCode();
                     });
                 };
                 reader.readAsDataURL(input.files[0]);
@@ -1286,11 +1465,17 @@
                 ? `<img src="${logoSekolahDataUrl}" class="logo-watermark-img w-[240px] h-[240px] object-contain opacity-[0.09]" alt="">`
                 : '';
 
-            const ttdHtml = ttdKepsekDataUrl
+            const ttdManualHtml = ttdKepsekDataUrl
                 ? `<img src="${ttdKepsekDataUrl}" class="max-h-[84px] max-w-[220px] object-contain mix-blend-multiply pointer-events-none z-10" alt="Tanda Tangan Kepala Sekolah">`
                 : '';
+            const rawTglCetak = document.getElementById('inputTanggalCetak').value;
+            const rawNamaKepsek = document.getElementById('inputNamaKepsek').value;
+            const rawNipKepsek = document.getElementById('inputNipKepsek').value;
+            const centerLogoBatchHtml = logoSekolahDataUrl
+                ? `<img src="${logoSekolahDataUrl}" class="qr-center-logo" alt="">`
+                : '';
 
-            // 4 pasang kartu (ukuran e-KTP/ATM 85.6 mm x 54 mm) per lembar A4 Portrait
+            // Mode Potong Lepas Renggang: 4 pasang kartu per lembar A4 Portrait agar aman dipotong pisau besar
             const perHalaman = 4;
             for (let i = 0; i < daftarSiswa.length; i += perHalaman) {
                 const chunk = daftarSiswa.slice(i, i + perHalaman);
@@ -1307,6 +1492,14 @@
                     const qrHtml = qrDataUrl
                         ? `<div class="qr-box shadow-sm"><img src="${qrDataUrl}" alt="QR Code"></div>`
                         : '';
+
+                    let ttdAreaHtml = `<div class="ttd-box w-52 h-[66px] my-0.5 relative flex items-center justify-center overflow-visible">${ttdManualHtml}</div>`;
+                    if (ttdMode === 'qr') {
+                        const ttdPayload = buatPayloadTtdQr(s.nis, s.nama, rawTglCetak, rawNamaKepsek, rawNipKepsek);
+                        const ttdQrUrl = generateQrDataUrl(ttdPayload, 'H');
+                        const nipLabel = String(rawNipKepsek || '').trim() ? ('NIP. ' + rawNipKepsek.trim()) : 'NPSN: 10400348';
+                        ttdAreaHtml = `<div class="ttd-qr-wrap w-[228px] h-[66px] my-0.5"><div class="ttd-qr-box shadow-sm"><img src="${ttdQrUrl}" class="qr-img" alt="QR Validasi">${centerLogoBatchHtml}</div><div class="ttd-qr-info"><span class="ttd-qr-title">DOKUMEN SAH ELEKTRONIK</span><span class="ttd-qr-sub">Ditandatangani oleh:</span><span class="ttd-qr-sub font-bold">Kepala SMA Negeri 2 Kampar</span><span class="ttd-qr-sub">${escapeHtml(nipLabel)}</span></div></div>`;
+                    }
 
                     const rowHtml = `
                     <div class="batch-row">
@@ -1388,10 +1581,8 @@
                                 <div class="text-center flex flex-col items-center">
                                     <p>Kampar, <span class="batch-field">${tglCetak}</span></p>
                                     <p>Kepala Sekolah,</p>
-                                    <div class="ttd-box w-52 h-[66px] my-0.5 relative flex items-center justify-center overflow-visible">
-                                        ${ttdHtml}
-                                    </div>
-                                    <p class="batch-kepsek-name font-bold underline text-center w-52 uppercase relative z-20">${namaKepsek}</p>
+                                    ${ttdAreaHtml}
+                                    <p class="batch-kepsek-name font-bold underline text-center w-64 uppercase relative z-20">${namaKepsek}</p>
                                     <div class="flex items-center justify-center mt-0.5 relative z-20">
                                         <span>NIP.</span>
                                         <span class="batch-field ml-1">${nipKepsek}</span>
